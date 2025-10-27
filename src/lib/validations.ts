@@ -1,0 +1,26 @@
+import { z } from "zod";
+
+export const waitlistSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Please enter a valid email address"),
+  company: z.string().optional(),
+  role: z.string().optional(),
+  industry: z.string().optional(),
+  country: z.string().optional(),
+  message: z.string().optional(),
+});
+
+export const demoSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Please enter a valid email address"),
+  company: z.string().optional(),
+  role: z.string().optional(),
+  industry: z.string().optional(),
+  country: z.string().optional(),
+  timezone: z.string().optional(),
+  use_case: z.string().optional(),
+  notes: z.string().optional(),
+});
+
+export type WaitlistFormData = z.infer<typeof waitlistSchema>;
+export type DemoFormData = z.infer<typeof demoSchema>;

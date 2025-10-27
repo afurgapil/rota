@@ -3,6 +3,34 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* ROTA Brand Colors */
+  --rota-navy: #1e293b;
+  --rota-charcoal: #0f172a;
+  --rota-blue: #3b82f6;
+  --rota-violet: #8b5cf6;
+  --rota-emerald: #10b981;
+  --rota-amber: #f59e0b;
+
+  /* Neutral grays */
+  --neutral-50: #fafafa;
+  --neutral-100: #f5f5f5;
+  --neutral-200: #e5e5e5;
+  --neutral-300: #d4d4d4;
+  --neutral-400: #a3a3a3;
+  --neutral-500: #737373;
+  --neutral-600: #525252;
+  --neutral-700: #404040;
+  --neutral-800: #262626;
+  --neutral-900: #171717;
+
+  /* Spacing */
+  --rota-spacing-xs: 0.25rem;
+  --rota-spacing-sm: 0.5rem;
+  --rota-spacing-md: 1rem;
+  --rota-spacing-lg: 1.5rem;
+  --rota-spacing-xl: 2rem;
+  --rota-spacing-2xl: 3rem;
 }
 
 @theme inline {
@@ -10,6 +38,14 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* ROTA Brand Colors */
+  --color-rota-navy: var(--rota-navy);
+  --color-rota-charcoal: var(--rota-charcoal);
+  --color-rota-blue: var(--rota-blue);
+  --color-rota-violet: var(--rota-violet);
+  --color-rota-emerald: var(--rota-emerald);
+  --color-rota-amber: var(--rota-amber);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,5 +58,18 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Focus styles for accessibility */
+*:focus-visible {
+  outline: 2px solid var(--rota-blue);
+  outline-offset: 2px;
 }

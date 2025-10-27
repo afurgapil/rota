@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ROTA - Reliable On-Chain Trace & Audit
 
-## Getting Started
+<div align="center">
+  <img src="public/logo.png" alt="ROTA Illustration" width="400" height="240"/>
+  
+  <h3>Supply chain truth recorded on-chain with automated audit readiness</h3>
+  
+  <a href="https://nextjs.org/">
+    <img src="https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js" alt="Next.js" />
+  </a>
+  <a href="https://www.typescriptlang.org/">
+    <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  </a>
+  <a href="https://tailwindcss.com/">
+    <img src="https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
+  </a>
+  <a href="https://supabase.com/">
+    <img src="https://img.shields.io/badge/Supabase-Postgres-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white&labelColor=202020" alt="Supabase" />
+  </a>
+  <a href="https://www.framer.com/motion/">
+    <img src="https://img.shields.io/badge/Framer%20Motion-Animation-0055FF?style=for-the-badge&logo=framer&logoColor=white" alt="Framer Motion" />
+  </a>
+</div>
 
-First, run the development server:
+## Overview
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+ROTA is a landing experience for a blockchain-powered supply chain traceability platform. The site showcases the product vision with animated storytelling, captures demand through waitlist and demo request flows, and persists leads inside Supabase for follow-up by the go-to-market team.
+
+### Key Features
+
+will be updated
+
+## How It Works
+
+will be updated
+
+## Key Components
+
+will be updated
+
+## Supabase Schema
+
+will be updated
+
+## Project Structure
+
+```
+rota/
+├── src/
+│   ├── app/
+│   │   ├── actions/           # Server actions (Supabase writes)
+│   │   ├── privacy/           # Privacy policy page
+│   │   ├── terms/             # Terms of service page
+│   │   ├── thank-you/         # Thank you page
+│   │   ├── layout.tsx         # Root layout (html/body shell)
+│   │   ├── page.tsx           # Landing page composition
+│   │   └── globals.css        # Tailwind + custom styles
+│   ├── components/            # Reusable UI + sections
+│   │   ├── forms/             # Waitlist & demo dialogs
+│   │   ├── layout/            # Header, Footer
+│   │   ├── sections/          # Hero, Solution, Benefits...
+│   │   └── ui/                # shadcn/ui building blocks
+│   ├── config/                # Site metadata / navigation
+│   ├── lib/                   # Supabase client, utils, validations
+├── public/                    # SVGs and static assets
+└── package.json
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Troubleshooting
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+will be updated
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## License
 
-## Learn More
+This project is licensed under the MIT License. See `LICENSE` for details.
 
-To learn more about Next.js, take a look at the following resources:
+## Contributing
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Issues and pull requests are welcome! Please open a discussion before large structural changes.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Contact
 
-## Deploy on Vercel
+will be updated
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+ROTA — bringing verifiable transparency to the global supply chain.
