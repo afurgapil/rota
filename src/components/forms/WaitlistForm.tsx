@@ -6,7 +6,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { waitlistSchema, type WaitlistFormData } from "@/lib/validations";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { submitWaitlist } from "@/app/actions/forms";
 import {
@@ -16,21 +15,15 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Mail, Users } from "lucide-react";
+import { motion } from "framer-motion";
 
 const WAITLIST_COPY = {
   title: "Join the Early Access Waitlist",
-  name: "Name",
-  email: "Email",
-  company: "Company",
-  role: "Role",
-  industry: "Industry",
-  country: "Country",
-  message: "Message (optional)",
-  submit: "Submit",
-  success: "Thank you! We'll be in touch soon.",
   description:
-    "Be among the first to experience ROTA's supply chain traceability.",
+    "Be among the first to experience ROTA's cold chain traceability platform.",
+  success: "You're on the list!",
+  successDesc: "We'll be in touch soon with early access.",
 } as const;
 
 export function WaitlistForm({
@@ -77,28 +70,51 @@ export function WaitlistForm({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
         {isSuccess ? (
-          <div className="flex flex-col items-center justify-center py-8 text-center">
-            <CheckCircle2 className="h-16 w-16 text-rota-emerald mb-4" />
-            <DialogTitle className="text-2xl mb-2">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="flex flex-col items-center justify-center py-12 text-center px-8"
+          >
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", delay: 0.2 }}
+            >
+              <CheckCircle2 className="h-20 w-20 text-emerald-500 mb-6" />
+            </motion.div>
+            <DialogTitle className="text-2xl font-bold mb-2 text-neutral-900">
               {WAITLIST_COPY.success}
             </DialogTitle>
-          </div>
+            <p className="text-neutral-600">{WAITLIST_COPY.successDesc}</p>
+          </motion.div>
         ) : (
-          <>
-            <DialogHeader>
-              <DialogTitle>{WAITLIST_COPY.title}</DialogTitle>
-              <DialogDescription>
+          <div className="px-8 py-8">
+            <DialogHeader className="mb-6">
+              <DialogTitle className="text-3xl font-bold text-neutral-900 mb-2">
+                {WAITLIST_COPY.title}
+              </DialogTitle>
+              <DialogDescription className="text-base text-neutral-600">
                 {WAITLIST_COPY.description}
               </DialogDescription>
             </DialogHeader>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+              <div className="space-y-5">
                 <div className="space-y-2">
-                  <Label htmlFor="name">{WAITLIST_COPY.name}</Label>
-                  <Input id="name" {...register("name")} />
+                  <Label
+                    htmlFor="name"
+                    className="text-sm font-medium flex items-center gap-2 text-neutral-700"
+                  >
+                    <Users className="h-4 w-4 text-rota-blue" />
+                    Full Name
+                  </Label>
+                  <Input
+                    id="name"
+                    placeholder="John Doe"
+                    {...register("name")}
+                  />
                   {errors.name && (
                     <p className="text-sm text-red-500">
                       {errors.name.message}
@@ -107,8 +123,19 @@ export function WaitlistForm({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="email">{WAITLIST_COPY.email} *</Label>
-                  <Input id="email" type="email" {...register("email")} />
+                  <Label
+                    htmlFor="email"
+                    className="text-sm font-medium flex items-center gap-2 text-neutral-700"
+                  >
+                    <Mail className="h-4 w-4 text-rota-blue" />
+                    Email *
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="you@email.com"
+                    {...register("email")}
+                  />
                   {errors.email && (
                     <p className="text-sm text-red-500">
                       {errors.email.message}
@@ -117,40 +144,15 @@ export function WaitlistForm({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="company">{WAITLIST_COPY.company}</Label>
-                  <Input id="company" {...register("company")} />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="role">{WAITLIST_COPY.role}</Label>
-                  <Input id="role" {...register("role")} />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="industry">{WAITLIST_COPY.industry}</Label>
-                  <Input id="industry" {...register("industry")} />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="country">{WAITLIST_COPY.country}</Label>
-                  <Input id="country" {...register("country")} />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="message">{WAITLIST_COPY.message}</Label>
-                <Textarea id="message" rows={3} {...register("message")} />
-              </div>
-
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
-                {isSubmitting ? "Submitting..." : WAITLIST_COPY.submit}
+              <Button
+                type="submit"
+                className="w-full h-12 text-base font-semibold bg-rota-blue hover:bg-rota-blue/90 rounded-lg shadow-sm"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Submitting..." : "Join Waitlist"}
               </Button>
             </form>
-          </>
+          </div>
         )}
       </DialogContent>
     </Dialog>

@@ -6,12 +6,18 @@ import { motion } from "framer-motion";
 const WAITLIST_LABEL = "Join Waitlist";
 const DEMO_LABEL = "Request a Demo";
 
-export function CTABlock() {
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
+interface CTABlockProps {
+  onJoinWaitlist?: () => void;
+  onRequestDemo?: () => void;
+}
+
+export function CTABlock({ onJoinWaitlist, onRequestDemo }: CTABlockProps) {
+  const handleWaitlist = () => {
+    onJoinWaitlist?.();
+  };
+
+  const handleDemo = () => {
+    onRequestDemo?.();
   };
 
   return (
@@ -35,7 +41,7 @@ export function CTABlock() {
             <Button
               size="lg"
               variant="secondary"
-              onClick={() => scrollToSection("waitlist")}
+              onClick={handleWaitlist}
               className="bg-white text-rota-navy hover:bg-neutral-100 w-full sm:w-auto"
             >
               {WAITLIST_LABEL}
@@ -43,7 +49,7 @@ export function CTABlock() {
             <Button
               size="lg"
               variant="ghost"
-              onClick={() => scrollToSection("demo")}
+              onClick={handleDemo}
               className="border-white! border text-white hover:bg-white/10 w-full sm:w-auto"
             >
               {DEMO_LABEL}

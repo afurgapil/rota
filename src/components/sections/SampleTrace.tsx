@@ -13,6 +13,8 @@ import {
   Truck,
   Warehouse,
   ShoppingCart,
+  Factory,
+  CheckCircle,
   type LucideIcon,
 } from "lucide-react";
 import { useRef } from "react";
@@ -82,47 +84,38 @@ export function SampleTrace() {
 
   const stages: Stage[] = [
     {
-      stage: "Harvest",
-      location: "Farm A, California",
+      stage: "Cold Storage Start",
+      location: "Cooler #45, Supplier Warehouse",
       timestamp: "2024-01-15 08:30",
       hash: "0x8a3f2b...",
-      status: "Verified",
-      icon: Package,
-      color: "bg-rota-emerald",
-    },
-    {
-      stage: "Processing",
-      location: "Processing Plant B, Oregon",
-      timestamp: "2024-01-15 14:22",
-      hash: "0x7c4d9e...",
-      status: "Verified",
-      icon: Package,
+      status: "4°C Verified",
+      icon: Factory,
       color: "bg-rota-blue",
     },
     {
-      stage: "Transport",
-      location: "Truck #CA-4521, I-5 Highway",
+      stage: "Refrigerated Transport",
+      location: "Truck #4521, E-5 Highway",
       timestamp: "2024-01-16 10:15",
       hash: "0x6b3c8f...",
-      status: "In Transit",
+      status: "2-8°C Maintained",
       icon: Truck,
       color: "bg-rota-amber",
     },
     {
-      stage: "Distribution Center",
-      location: "DC Warehouse, Los Angeles",
+      stage: "Cold Distribution Center",
+      location: "DC Cold Storage, Ankara",
       timestamp: "2024-01-16 18:45",
       hash: "0x5a2d7c...",
-      status: "Received",
+      status: "3°C OK",
       icon: Warehouse,
       color: "bg-rota-violet",
     },
     {
-      stage: "Retail",
-      location: "Store #1234, Beverly Hills",
+      stage: "Market Cold Storage",
+      location: "Wholesale Market Cooler, Istanbul",
       timestamp: "2024-01-17 09:00",
       hash: "0x491b6a...",
-      status: "In Stock",
+      status: "Chain Unbroken",
       icon: ShoppingCart,
       color: "bg-rota-emerald",
     },
@@ -138,7 +131,7 @@ export function SampleTrace() {
             viewport={{ once: true }}
             className="text-3xl font-bold text-neutral-900 mb-4 md:text-4xl"
           >
-            See a Sample Trace
+            Track a Cold Chain Journey
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -147,7 +140,8 @@ export function SampleTrace() {
             transition={{ delay: 0.1 }}
             className="text-lg text-neutral-600 max-w-2xl mx-auto"
           >
-            Watch how ROTA tracks a product from source to shelf in real-time
+            Monitor temperature-controlled logistics with immutable blockchain
+            records
           </motion.p>
         </div>
 

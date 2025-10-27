@@ -10,7 +10,12 @@ import Image from "next/image";
 const WAITLIST_LABEL = "Join Waitlist";
 const DEMO_LABEL = "Request a Demo";
 
-export function Header() {
+interface HeaderProps {
+  onOpenWaitlist?: () => void;
+  onOpenDemo?: () => void;
+}
+
+export function Header({ onOpenWaitlist, onOpenDemo }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -18,7 +23,7 @@ export function Header() {
       <nav className="container mx-auto flex h-16 items-center justify-between px-4">
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center">
-            <Image src="/logo.png" alt="ROTA Logo" width={72} height={72} />
+            <Image src="/logo.png" alt="ROTA Logo" width={48} height={48} />
           </Link>
 
           {/* Desktop Navigation */}
@@ -37,11 +42,11 @@ export function Header() {
 
         {/* Desktop CTAs */}
         <div className="hidden items-center gap-3 md:flex">
-          <Button variant="ghost" size="sm" asChild>
-            <Link href="#waitlist">{WAITLIST_LABEL}</Link>
+          <Button variant="ghost" size="sm" onClick={onOpenWaitlist}>
+            {WAITLIST_LABEL}
           </Button>
-          <Button size="sm" asChild>
-            <Link href="#demo">{DEMO_LABEL}</Link>
+          <Button size="sm" onClick={onOpenDemo}>
+            {DEMO_LABEL}
           </Button>
         </div>
 
@@ -74,15 +79,24 @@ export function Header() {
               </Link>
             ))}
             <div className="flex flex-col gap-2 pt-2">
-              <Button variant="ghost" size="sm" asChild>
-                <Link href="#waitlist" onClick={() => setMobileMenuOpen(false)}>
-                  {WAITLIST_LABEL}
-                </Link>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenWaitlist?.();
+                }}
+              >
+                {WAITLIST_LABEL}
               </Button>
-              <Button size="sm" asChild>
-                <Link href="#demo" onClick={() => setMobileMenuOpen(false)}>
-                  {DEMO_LABEL}
-                </Link>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenDemo?.();
+                }}
+              >
+                {DEMO_LABEL}
               </Button>
             </div>
           </div>

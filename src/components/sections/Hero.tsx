@@ -15,19 +15,18 @@ const COPY = {
   trustBadge3: "Enterprise Grade",
 } as const;
 
-export function Hero() {
+interface HeroProps {
+  onJoinWaitlist?: () => void;
+  onRequestDemo?: () => void;
+}
+
+export function Hero({ onJoinWaitlist, onRequestDemo }: HeroProps) {
   const openWaitlist = () => {
-    const waitlistSection = document.getElementById("waitlist");
-    if (waitlistSection) {
-      waitlistSection.scrollIntoView({ behavior: "smooth" });
-    }
+    onJoinWaitlist?.();
   };
 
   const openDemo = () => {
-    const demoSection = document.getElementById("demo");
-    if (demoSection) {
-      demoSection.scrollIntoView({ behavior: "smooth" });
-    }
+    onRequestDemo?.();
   };
 
   return (
@@ -92,24 +91,100 @@ export function Hero() {
           >
             <div className="relative h-full w-full">
               {/* Animated supply chain visualization */}
-              <div className="rounded-lg border bg-neutral-50 p-8 shadow-lg">
-                <div className="space-y-4">
-                  {/* Simulated trace nodes */}
-                  {[1, 2, 3, 4, 5].map((i) => (
+              <div className="rounded-lg border bg-linear-to-br from-neutral-50 to-neutral-100 p-8 shadow-xl">
+                <div className="space-y-6">
+                  {/* Header */}
+                  <div className="flex items-center gap-3">
+                    <div className="rounded-full bg-rota-blue p-2">
+                      <FileCheck className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <div className="text-sm font-semibold text-neutral-800">
+                        Cold Chain Monitoring
+                      </div>
+                      <div className="text-xs text-neutral-500">
+                        Temperature-controlled supply chain
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Trace Chain - Cold Chain Supply */}
+                  {[
+                    {
+                      label: "Cold Storage",
+                      status: "4°C",
+                      icon: "❄️",
+                      desc: "Temperature verified at source",
+                    },
+                    {
+                      label: "Refrigerated Transport",
+                      status: "2-8°C",
+                      icon: "🚚",
+                      desc: "Continuous temperature monitoring",
+                    },
+                    {
+                      label: "Cold Distribution",
+                      status: "3°C",
+                      icon: "📦",
+                      desc: "Chain of custody maintained",
+                    },
+                    {
+                      label: "Market Storage",
+                      status: "Chain Intact",
+                      icon: "✅",
+                      desc: "Cold chain unbroken",
+                    },
+                  ].map((step, i) => (
                     <motion.div
                       key={i}
                       className="flex items-center gap-3"
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.3 + i * 0.1 }}
+                      transition={{ delay: 0.4 + i * 0.15 }}
                     >
-                      <div className="h-3 w-3 rounded-full bg-rota-blue"></div>
-                      <div className="h-0.5 w-12 bg-rota-blue/20"></div>
-                      <div className="flex-1 rounded-md bg-white p-3 shadow">
-                        <div className="h-2 w-24 bg-neutral-200"></div>
+                      {/* Node */}
+                      <div className="relative">
+                        <div className="h-12 w-12 rounded-full bg-white border-2 border-rota-blue flex items-center justify-center text-2xl shadow-md">
+                          {step.icon}
+                        </div>
+                        {i < 3 && (
+                          <div className="absolute top-full left-1/2 transform -translate-x-1/2 h-6 w-0.5 bg-linear-to-b from-rota-blue to-transparent" />
+                        )}
+                      </div>
+
+                      {/* Content */}
+                      <div className="flex-1 space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-semibold text-neutral-800">
+                            {step.label}
+                          </span>
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">
+                            {step.status}
+                          </span>
+                        </div>
+                        <div className="text-xs text-neutral-500">
+                          {step.desc}
+                        </div>
+                        <div className="flex items-center gap-2 text-xs text-rota-blue">
+                          <Shield className="h-3 w-3" />
+                          On-chain verified
+                        </div>
                       </div>
                     </motion.div>
                   ))}
+
+                  {/* Footer Badge */}
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 1 }}
+                    className="flex items-center gap-2 p-3 bg-white rounded-lg shadow-sm border border-emerald-200"
+                  >
+                    <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                    <span className="text-sm font-medium text-emerald-700">
+                      Cold chain integrity verified
+                    </span>
+                  </motion.div>
                 </div>
               </div>
             </div>

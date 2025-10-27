@@ -1,14 +1,11 @@
 "use server";
 
-import { supabase, type Lead, type DemoRequest } from "@/lib/supabase";
+import { supabase, type DemoRequest } from "@/lib/supabase";
 import { waitlistSchema, demoSchema } from "@/lib/validations";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-export async function submitWaitlist(
-  formData: FormData,
-  locale: string = "en"
-) {
+export async function submitWaitlist(formData: FormData) {
   try {
     const rawData = {
       name: formData.get("name"),
@@ -22,9 +19,9 @@ export async function submitWaitlist(
 
     const validated = waitlistSchema.parse(rawData);
 
-    const lead: Lead = {
-      ...validated,
-      locale,
+    const lead = {
+      name: validated.name,
+      email: validated.email,
     };
 
     const { error } = await supabase.from("leads").insert(lead);

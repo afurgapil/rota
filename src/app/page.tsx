@@ -19,9 +19,15 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header />
+      <Header
+        onOpenWaitlist={() => setWaitlistOpen(true)}
+        onOpenDemo={() => setDemoOpen(true)}
+      />
       <main>
-        <Hero />
+        <Hero
+          onJoinWaitlist={() => setWaitlistOpen(true)}
+          onRequestDemo={() => setDemoOpen(true)}
+        />
 
         <WaitlistForm open={waitlistOpen} onOpenChange={setWaitlistOpen} />
         <DemoForm open={demoOpen} onOpenChange={setDemoOpen} />
@@ -29,7 +35,10 @@ export default function Home() {
         <Solution />
         <Benefits />
         <SampleTrace />
-        <CTABlock />
+        <CTABlock
+          onJoinWaitlist={() => setWaitlistOpen(true)}
+          onRequestDemo={() => setDemoOpen(true)}
+        />
         <FAQ />
       </main>
       <Footer />

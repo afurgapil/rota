@@ -23,22 +23,32 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { CheckCircle2 } from "lucide-react";
+import {
+  CheckCircle2,
+  Mail,
+  Users,
+  Building2,
+  Globe,
+  Calendar,
+  MessageSquare,
+} from "lucide-react";
+import { motion } from "framer-motion";
 
-const useCases = ["Food Safety", "Pharma", "Automotive", "F&B", "Other"];
+const useCases = [
+  "Food Safety & Cold Chain",
+  "Pharma & Healthcare",
+  "Automotive Parts",
+  "Consumer Goods",
+  "Other",
+];
 
 const DEMO_COPY = {
-  title: "Request a Demo",
-  name: "Name",
-  email: "Email",
-  company: "Company",
-  role: "Role",
-  industry: "Industry",
-  country: "Country",
-  useCase: "Use Case",
-  notes: "Additional Notes",
-  submit: "Request Demo",
-  success: "Thank you! We'll reach out to schedule your demo.",
+  title: "Request a Personalized Demo",
+  description:
+    "See ROTA's cold chain monitoring in action with a customized walkthrough.",
+  success: "Demo request received!",
+  successDesc:
+    "Our team will reach out within 24 hours to schedule your session.",
 } as const;
 
 export function DemoForm({
@@ -92,28 +102,51 @@ export function DemoForm({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
         {isSuccess ? (
-          <div className="flex flex-col items-center justify-center py-8 text-center">
-            <CheckCircle2 className="h-16 w-16 text-rota-emerald mb-4" />
-            <DialogTitle className="text-2xl mb-2">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="flex flex-col items-center justify-center py-12 text-center px-8"
+          >
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", delay: 0.2 }}
+            >
+              <CheckCircle2 className="h-20 w-20 text-emerald-500 mb-6" />
+            </motion.div>
+            <DialogTitle className="text-2xl font-bold mb-2 text-neutral-900">
               {DEMO_COPY.success}
             </DialogTitle>
-          </div>
+            <p className="text-neutral-600">{DEMO_COPY.successDesc}</p>
+          </motion.div>
         ) : (
-          <>
-            <DialogHeader>
-              <DialogTitle>{DEMO_COPY.title}</DialogTitle>
-              <DialogDescription>
-                Schedule a personalized demo to see ROTA in action.
+          <div className="px-8 py-8">
+            <DialogHeader className="mb-6">
+              <DialogTitle className="text-3xl font-bold text-neutral-900 mb-2">
+                {DEMO_COPY.title}
+              </DialogTitle>
+              <DialogDescription className="text-base text-neutral-600">
+                {DEMO_COPY.description}
               </DialogDescription>
             </DialogHeader>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="name">{DEMO_COPY.name}</Label>
-                  <Input id="name" {...register("name")} />
+                  <Label
+                    htmlFor="name"
+                    className="text-sm font-medium flex items-center gap-2 text-neutral-700"
+                  >
+                    <Users className="h-4 w-4 text-rota-blue" />
+                    Full Name
+                  </Label>
+                  <Input
+                    id="name"
+                    placeholder="John Doe"
+                    {...register("name")}
+                  />
                   {errors.name && (
                     <p className="text-sm text-red-500">
                       {errors.name.message}
@@ -122,8 +155,19 @@ export function DemoForm({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="email">{DEMO_COPY.email} *</Label>
-                  <Input id="email" type="email" {...register("email")} />
+                  <Label
+                    htmlFor="email"
+                    className="text-sm font-medium flex items-center gap-2 text-neutral-700"
+                  >
+                    <Mail className="h-4 w-4 text-rota-blue" />
+                    Work Email *
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="you@company.com"
+                    {...register("email")}
+                  />
                   {errors.email && (
                     <p className="text-sm text-red-500">
                       {errors.email.message}
@@ -134,36 +178,80 @@ export function DemoForm({
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="company">{DEMO_COPY.company}</Label>
-                  <Input id="company" {...register("company")} />
+                  <Label
+                    htmlFor="company"
+                    className="text-sm font-medium flex items-center gap-2 text-neutral-700"
+                  >
+                    <Building2 className="h-4 w-4 text-rota-blue" />
+                    Company
+                  </Label>
+                  <Input
+                    id="company"
+                    placeholder="Your Company"
+                    {...register("company")}
+                  />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="role">{DEMO_COPY.role}</Label>
-                  <Input id="role" {...register("role")} />
+                  <Label
+                    htmlFor="role"
+                    className="text-sm font-medium text-neutral-700"
+                  >
+                    Role / Position
+                  </Label>
+                  <Input
+                    id="role"
+                    placeholder="e.g. Operations Director"
+                    {...register("role")}
+                  />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="industry">{DEMO_COPY.industry}</Label>
-                  <Input id="industry" {...register("industry")} />
+                  <Label
+                    htmlFor="industry"
+                    className="text-sm font-medium text-neutral-700"
+                  >
+                    Industry
+                  </Label>
+                  <Input
+                    id="industry"
+                    placeholder="e.g. Food & Beverage"
+                    {...register("industry")}
+                  />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="country">{DEMO_COPY.country}</Label>
-                  <Input id="country" {...register("country")} />
+                  <Label
+                    htmlFor="country"
+                    className="text-sm font-medium flex items-center gap-2 text-neutral-700"
+                  >
+                    <Globe className="h-4 w-4 text-rota-blue" />
+                    Country
+                  </Label>
+                  <Input
+                    id="country"
+                    placeholder="Turkey"
+                    {...register("country")}
+                  />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="useCase">{DEMO_COPY.useCase}</Label>
+                <Label
+                  htmlFor="useCase"
+                  className="text-sm font-medium flex items-center gap-2 text-neutral-700"
+                >
+                  <Calendar className="h-4 w-4 text-rota-blue" />
+                  Primary Use Case
+                </Label>
                 <Select
                   value={useCase}
                   onValueChange={(value) => setUseCase(value)}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a use case" />
+                    <SelectValue placeholder="Select your use case" />
                   </SelectTrigger>
                   <SelectContent>
                     {useCases.map((uc) => (
@@ -176,15 +264,31 @@ export function DemoForm({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="notes">{DEMO_COPY.notes}</Label>
-                <Textarea id="notes" rows={3} {...register("notes")} />
+                <Label
+                  htmlFor="notes"
+                  className="text-sm font-medium flex items-center gap-2 text-neutral-700"
+                >
+                  <MessageSquare className="h-4 w-4 text-rota-blue" />
+                  Additional Notes
+                </Label>
+                <Textarea
+                  id="notes"
+                  rows={3}
+                  placeholder="Tell us about your cold chain requirements or specific challenges..."
+                  {...register("notes")}
+                  className="border-neutral-200 focus:border-rota-blue focus:ring-rota-blue resize-none"
+                />
               </div>
 
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
-                {isSubmitting ? "Submitting..." : DEMO_COPY.submit}
+              <Button
+                type="submit"
+                className="w-full h-12 text-base font-semibold bg-rota-blue hover:bg-rota-blue/90 rounded-lg shadow-sm"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Submitting..." : "Request Demo"}
               </Button>
             </form>
-          </>
+          </div>
         )}
       </DialogContent>
     </Dialog>
