@@ -51,22 +51,25 @@ export async function submitDemo(formData: FormData, locale: string = "en") {
     const rawData = {
       name: formData.get("name"),
       email: formData.get("email"),
-      company: formData.get("company"),
-      role: formData.get("role"),
-      industry: formData.get("industry"),
-      country: formData.get("country"),
-      timezone: formData.get("timezone"),
-      use_case: formData.get("use_case"),
-      notes: formData.get("notes"),
+      company: formData.get("company") || undefined,
+      role: formData.get("role") || undefined,
+      industry: formData.get("industry") || undefined,
+      country: formData.get("country") || undefined,
+      notes: formData.get("notes") || undefined,
     };
 
     const validated = demoSchema.parse(rawData);
 
     const demo: DemoRequest = {
-      ...validated,
-      use_case: formData.get("use_case") as string,
-      timezone: formData.get("timezone") as string,
-      notes: formData.get("notes") as string,
+      name: validated.name,
+      email: validated.email,
+      company: validated.company,
+      role: validated.role,
+      industry: validated.industry,
+      country: validated.country,
+      use_case: (formData.get("use_case") as string) || undefined,
+      timezone: (formData.get("timezone") as string) || undefined,
+      notes: validated.notes,
       locale,
     };
 

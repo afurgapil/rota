@@ -113,6 +113,7 @@ export function WaitlistForm({
                   <Input
                     id="name"
                     placeholder="John Doe"
+                    className={errors.name ? "border-red-500 focus-visible:ring-red-500" : ""}
                     {...register("name")}
                   />
                   {errors.name && (
@@ -134,6 +135,7 @@ export function WaitlistForm({
                     id="email"
                     type="email"
                     placeholder="you@email.com"
+                    className={errors.email ? "border-red-500 focus-visible:ring-red-500" : ""}
                     {...register("email")}
                   />
                   {errors.email && (

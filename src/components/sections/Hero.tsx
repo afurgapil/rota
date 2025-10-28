@@ -48,21 +48,18 @@ export function Hero({ onJoinWaitlist, onRequestDemo }: HeroProps) {
             </p>
 
             <div className="flex flex-col gap-3 sm:flex-row">
-              <Button
-                size="lg"
+              <button
                 onClick={openWaitlist}
-                className="w-full sm:w-auto"
+                className="w-full sm:w-auto text-rota-blue border border-rota-blue rounded-md px-4 py-2 bg-white text-rota-blue hover:bg-rota-blue/10"
               >
                 {COPY.primaryCTA}
-              </Button>
-              <Button
-                size="lg"
-                variant="default"
+              </button>
+              <button
                 onClick={openDemo}
-                className="w-full sm:w-auto"
+                className="w-full sm:w-auto text-rota-blue border border-rota-blue rounded-md px-4 py-2 bg-rota-blue text-white hover:bg-rota-blue/90"
               >
                 {COPY.secondaryCTA}
-              </Button>
+              </button>
             </div>
 
             {/* Trust badges */}

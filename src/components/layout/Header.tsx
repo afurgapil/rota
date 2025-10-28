@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
-import { siteConfig } from "@/config/site";
 import Image from "next/image";
 
 const WAITLIST_LABEL = "Join Waitlist";
@@ -26,18 +25,7 @@ export function Header({ onOpenWaitlist, onOpenDemo }: HeaderProps) {
             <Image src="/logo.png" alt="ROTA Logo" width={48} height={48} />
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden items-center gap-6 md:flex">
-            {siteConfig.mainNav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="text-sm font-medium text-neutral-600 transition-colors hover:text-rota-blue"
-              >
-                {item.title}
-              </Link>
-            ))}
-          </div>
+          {/* Desktop Navigation removed as per request */}
         </div>
 
         {/* Desktop CTAs */}
@@ -64,21 +52,11 @@ export function Header({ onOpenWaitlist, onOpenDemo }: HeaderProps) {
         </button>
       </nav>
 
-      {/* Mobile Navigation */}
+      {/* Mobile Navigation (links removed, only CTAs remain) */}
       {mobileMenuOpen && (
         <div className="container mx-auto px-4 pb-4 md:hidden">
           <div className="flex flex-col gap-2">
-            {siteConfig.mainNav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="text-sm font-medium text-neutral-600 transition-colors hover:text-rota-blue"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {item.title}
-              </Link>
-            ))}
-            <div className="flex flex-col gap-2 pt-2">
+            <div className="flex flex-col gap-2">
               <Button
                 variant="ghost"
                 size="sm"

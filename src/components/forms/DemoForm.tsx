@@ -74,10 +74,18 @@ export function DemoForm({
   const onSubmit = async (data: DemoFormData) => {
     setIsSubmitting(true);
     const formData = new FormData();
+    
+    // Append non-empty values only
     Object.entries(data).forEach(([key, value]) => {
-      if (value) formData.append(key, value);
+      if (value && value.trim()) {
+        formData.append(key, value);
+      }
     });
-    formData.append("use_case", useCase);
+    
+    // Add use_case and timezone
+    if (useCase && useCase.trim()) {
+      formData.append("use_case", useCase);
+    }
     formData.append(
       "timezone",
       Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -95,7 +103,14 @@ export function DemoForm({
       }, 2000);
     } else {
       console.error("Form submission error:", result.error);
-      alert("Failed to submit. Please try again.");
+      console.error("Validation details:", result.details);
+      
+      // Show user-friendly error message
+      const errorMessage = result.details 
+        ? `Please check the following fields:\n${result.details.map((d: any) => `- ${d.path.join('.')}: ${d.message}`).join('\n')}`
+        : result.error || "Failed to submit. Please try again.";
+      
+      alert(errorMessage);
     }
     setIsSubmitting(false);
   };
@@ -145,6 +160,7 @@ export function DemoForm({
                   <Input
                     id="name"
                     placeholder="John Doe"
+                    className={errors.name ? "border-red-500 focus-visible:ring-red-500" : ""}
                     {...register("name")}
                   />
                   {errors.name && (
@@ -166,6 +182,7 @@ export function DemoForm({
                     id="email"
                     type="email"
                     placeholder="you@company.com"
+                    className={errors.email ? "border-red-500 focus-visible:ring-red-500" : ""}
                     {...register("email")}
                   />
                   {errors.email && (
@@ -188,8 +205,14 @@ export function DemoForm({
                   <Input
                     id="company"
                     placeholder="Your Company"
+                    className={errors.company ? "border-red-500 focus-visible:ring-red-500" : ""}
                     {...register("company")}
                   />
+                  {errors.company && (
+                    <p className="text-sm text-red-500">
+                      {errors.company.message}
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -202,8 +225,14 @@ export function DemoForm({
                   <Input
                     id="role"
                     placeholder="e.g. Operations Director"
+                    className={errors.role ? "border-red-500 focus-visible:ring-red-500" : ""}
                     {...register("role")}
                   />
+                  {errors.role && (
+                    <p className="text-sm text-red-500">
+                      {errors.role.message}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -218,8 +247,14 @@ export function DemoForm({
                   <Input
                     id="industry"
                     placeholder="e.g. Food & Beverage"
+                    className={errors.industry ? "border-red-500 focus-visible:ring-red-500" : ""}
                     {...register("industry")}
                   />
+                  {errors.industry && (
+                    <p className="text-sm text-red-500">
+                      {errors.industry.message}
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -233,8 +268,14 @@ export function DemoForm({
                   <Input
                     id="country"
                     placeholder="Turkey"
+                    className={errors.country ? "border-red-500 focus-visible:ring-red-500" : ""}
                     {...register("country")}
                   />
+                  {errors.country && (
+                    <p className="text-sm text-red-500">
+                      {errors.country.message}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -276,8 +317,13 @@ export function DemoForm({
                   rows={3}
                   placeholder="Tell us about your cold chain requirements or specific challenges..."
                   {...register("notes")}
-                  className="border-neutral-200 focus:border-rota-blue focus:ring-rota-blue resize-none"
+                  className={`resize-none ${errors.notes ? "border-red-500 focus-visible:ring-red-500" : "border-neutral-200 focus:border-rota-blue focus:ring-rota-blue"}`}
                 />
+                {errors.notes && (
+                  <p className="text-sm text-red-500">
+                    {errors.notes.message}
+                  </p>
+                )}
               </div>
 
               <Button

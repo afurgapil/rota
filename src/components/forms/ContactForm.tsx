@@ -71,7 +71,14 @@ export function ContactForm({
       }, 2500);
     } else {
       console.error("Form submission error:", result.error);
-      alert("Failed to submit. Please try again.");
+      console.error("Validation details:", result.details);
+      
+      // Show user-friendly error message
+      const errorMessage = result.details 
+        ? `Please check the following fields:\n${result.details.map((d: any) => `- ${d.path.join('.')}: ${d.message}`).join('\n')}`
+        : result.error || "Failed to submit. Please try again.";
+      
+      alert(errorMessage);
     }
     setIsSubmitting(false);
   };
@@ -121,6 +128,7 @@ export function ContactForm({
                   <Input
                     id="name"
                     placeholder="John Doe"
+                    className={errors.name ? "border-red-500 focus-visible:ring-red-500" : ""}
                     {...register("name")}
                   />
                   {errors.name && (
@@ -142,6 +150,7 @@ export function ContactForm({
                     id="email"
                     type="email"
                     placeholder="you@company.com"
+                    className={errors.email ? "border-red-500 focus-visible:ring-red-500" : ""}
                     {...register("email")}
                   />
                   {errors.email && (
@@ -163,8 +172,14 @@ export function ContactForm({
                 <Input
                   id="company"
                   placeholder="Your Company"
+                  className={errors.company ? "border-red-500 focus-visible:ring-red-500" : ""}
                   {...register("company")}
                 />
+                {errors.company && (
+                  <p className="text-sm text-red-500">
+                    {errors.company.message}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -177,8 +192,14 @@ export function ContactForm({
                 <Input
                   id="subject"
                   placeholder="What is this regarding?"
+                  className={errors.subject ? "border-red-500 focus-visible:ring-red-500" : ""}
                   {...register("subject")}
                 />
+                {errors.subject && (
+                  <p className="text-sm text-red-500">
+                    {errors.subject.message}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -194,7 +215,7 @@ export function ContactForm({
                   rows={5}
                   placeholder="Tell us how we can help you..."
                   {...register("message")}
-                  className="border-neutral-200 focus:border-rota-blue focus:ring-rota-blue resize-none"
+                  className={`resize-none ${errors.message ? "border-red-500 focus-visible:ring-red-500" : "border-neutral-200 focus:border-rota-blue focus:ring-rota-blue"}`}
                 />
                 {errors.message && (
                   <p className="text-sm text-red-500">

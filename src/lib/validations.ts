@@ -12,8 +12,6 @@ export const demoSchema = z.object({
   role: z.string().optional(),
   industry: z.string().optional(),
   country: z.string().optional(),
-  timezone: z.string().optional(),
-  use_case: z.string().optional(),
   notes: z.string().optional(),
 });
 

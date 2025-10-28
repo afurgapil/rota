@@ -114,7 +114,7 @@ export function Footer() {
           <div className="space-y-4">
             <h3 className="font-semibold text-rota-navy">Contact</h3>
             <ul className="space-y-2 text-sm text-neutral-600">
-              <li>hello@use-rota.com</li>
+              <li>platformrota@gmail.com</li>
             </ul>
           </div>
         </div>
