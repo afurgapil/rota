@@ -1,117 +1,189 @@
 "use server";
 
-import { createServerClient } from "@/lib/supabase";
+import {
+  clearSessionCookie,
+  createDemoAccount,
+  createSession,
+  deleteSessionByToken,
+  getAccountByIdentifier,
+  getActiveAccountFromCookies,
+  revokeSessionsForAccount,
+  setSessionCookie,
+  verifyPassword,
+  setAccountPassword,
+} from "@/lib/demo-auth";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { cookies, headers } from "next/headers";
 
-export async function signUp(email: string, password: string, name?: string) {
+type IssueDemoAccountInput = {
+  email: string;
+  name?: string;
+  username?: string;
+  expiresInHours?: number;
+  metadata?: Record<string, unknown>;
+};
+
+export async function signIn(identifier: string, password: string) {
   try {
-    const supabase = await createServerClient();
+    const account = await getAccountByIdentifier(identifier);
 
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          name: name || "",
-        },
+    if (!account || account.status !== "active") {
+      return { success: false, error: "Invalid credentials" };
+    }
+
+    const now = new Date();
+    if (new Date(account.expires_at) <= now) {
+      return { success: false, error: "This demo account has expired." };
+    }
+
+    const passwordValid = verifyPassword(password, account.password_hash);
+
+    if (!passwordValid) {
+      return { success: false, error: "Invalid credentials" };
+    }
+
+    const headerList = await headers();
+    const forwardedFor =
+      headerList.get("x-forwarded-for") || headerList.get("x-real-ip");
+    const ipAddress = forwardedFor?.split(",")[0]?.trim() ?? null;
+    const userAgent = headerList.get("user-agent");
+
+    const sessionResult = await createSession({
+      accountId: account.id,
+      accountExpiresAt: account.expires_at,
+      ipAddress,
+      userAgent,
+    });
+
+    if (!sessionResult.success) {
+      return { success: false, error: sessionResult.error };
+    }
+
+    if (!sessionResult.session || !sessionResult.session.expires_at) {
+      return { success: false, error: "Failed to create session" };
+    }
+
+    await setSessionCookie(sessionResult.token, sessionResult.session.expires_at);
+
+    await Promise.all([revalidatePath("/"), revalidatePath("/dashboard")]);
+
+    return {
+      success: true,
+      account: {
+        id: account.id,
+        username: account.username,
+        email: account.email,
+        expiresAt: account.expires_at,
       },
-    });
-
-    if (error) {
-      return { success: false, error: error.message };
-    }
-
-    revalidatePath("/");
-    return { success: true, data };
+    };
   } catch (error) {
-    console.error("Sign up error:", error);
-    return { success: false, error: "Failed to create account" };
+    console.error("Demo sign-in error:", error);
+    const message =
+      error && typeof error === "object" && "message" in error
+        ? String((error as any).message)
+        : "Failed to sign in";
+    return { success: false, error: message };
   }
 }
 
-export async function signIn(email: string, password: string) {
-  try {
-    const supabase = await createServerClient();
+export async function signOut(): Promise<{ success: boolean }> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("demo_session")?.value;
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (error) {
-      return { success: false, error: error.message };
-    }
-
-    revalidatePath("/");
-    return { success: true };
-  } catch (error) {
-    console.error("Sign in error:", error);
-    return { success: false, error: "Failed to sign in" };
+  if (token) {
+    await deleteSessionByToken(token);
   }
-}
 
-export async function signOut(_formData?: FormData): Promise<void> {
-  void _formData;
-  try {
-    const supabase = await createServerClient();
+  await clearSessionCookie();
+  await Promise.all([revalidatePath("/"), revalidatePath("/dashboard")]);
 
-    const { error } = await supabase.auth.signOut();
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    revalidatePath("/");
-    redirect("/");
-  } catch (error) {
-    console.error("Sign out error:", error);
-    throw error instanceof Error
-      ? error
-      : new Error("Failed to sign out");
-  }
+  return { success: true };
 }
 
 export async function getCurrentUser() {
-  const supabase = await createServerClient();
-
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (error) {
-    return null;
-  }
-
-  return user;
+  return getActiveAccountFromCookies();
 }
 
-export async function resetPassword(email: string) {
-  const supabase = await createServerClient();
+export async function issueDemoAccount(input: IssueDemoAccountInput) {
+  const expiresInHours = input.expiresInHours ?? 72;
+  const expiresAt = new Date(Date.now() + expiresInHours * 60 * 60 * 1000);
 
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/reset-password`,
+  const result = await createDemoAccount({
+    email: input.email,
+    username: input.username,
+    issuedTo: input.name,
+    expiresAt,
+    metadata: input.metadata,
   });
 
-  if (error) {
-    return { success: false, error: error.message };
+  if (!result.success) {
+    return { success: false, error: result.error };
   }
 
-  return { success: true };
+  await revokeSessionsForAccount(result.account.id);
+
+  return {
+    success: true,
+    credentials: {
+      username: result.account.username,
+      email: result.account.email,
+      password: result.password,
+      expiresAt: result.account.expires_at,
+    },
+  };
 }
 
-export async function updatePassword(newPassword: string) {
-  const supabase = await createServerClient();
+export async function seedDemoAccount(params: {
+  email: string;
+  username?: string;
+  password: string;
+  issuedTo?: string;
+  expiresInHours?: number;
+  metadata?: Record<string, unknown>;
+}) {
+  const existing = await getAccountByIdentifier(params.email);
 
-  const { error } = await supabase.auth.updateUser({
-    password: newPassword,
-  });
+  if (!existing) {
+    const hours = params.expiresInHours ?? 72;
+    const expiresAt = new Date(Date.now() + hours * 60 * 60 * 1000);
+    const created = await createDemoAccount({
+      email: params.email,
+      username: params.username,
+      issuedTo: params.issuedTo,
+      expiresAt,
+      password: params.password,
+      metadata: params.metadata,
+    });
 
-  if (error) {
-    return { success: false, error: error.message };
+    if (!created.success) {
+      return { success: false, error: created.error } as const;
+    }
+
+    return {
+      success: true,
+      account: {
+        id: created.account.id,
+        email: created.account.email,
+        username: created.account.username,
+        expiresAt: created.account.expires_at,
+      },
+      created: true,
+    } as const;
   }
 
-  revalidatePath("/");
-  return { success: true };
+  const updated = await setAccountPassword(params.email, params.password);
+  if (!updated.success) {
+    return { success: false, error: updated.error } as const;
+  }
+
+  return {
+    success: true,
+    account: {
+      id: existing.id,
+      email: existing.email,
+      username: existing.username,
+      expiresAt: existing.expires_at,
+    },
+    created: false,
+  } as const;
 }

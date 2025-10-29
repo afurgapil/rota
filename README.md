@@ -28,27 +28,27 @@ ROTA is a landing experience for a blockchain-powered supply chain traceability 
 
 ### Key Features
 
-- **User Authentication**: Secure sign up, sign in, and user management with Supabase Auth
-- **Protected Routes**: Middleware-based route protection for dashboard and authenticated areas
+- **Demo Authentication**: Time-bound credentials issued through Supabase service role helpers
+- **Protected Routes**: Cookie-based route protection for dashboard and authenticated areas
 - **Waitlist Capture**: Lead generation through waitlist signup flows
 - **Demo Requests**: Interactive demo request forms for sales engagement
 - **Responsive Design**: Mobile-first UI with smooth animations
 
 ## Authentication
 
-ROTA uses Supabase for authentication with the following features:
+ROTA uses Supabase as a secure credential store for demo access with the following features:
 
-- **Email/Password Authentication**: Users can sign up and sign in with email and password
-- **Protected Routes**: The `/dashboard` route is protected and requires authentication
-- **Session Management**: Automatic session handling with cookie-based auth
-- **User Menu**: Access user account info and sign out functionality
+- **Issued Demo Credentials**: The go-to-market team provisions credentials manually—there is no public signup
+- **Session Tokens**: Successful logins receive a signed cookie backed by hashed records in `demo_sessions`
+- **Protected Routes**: The `/dashboard` route validates the demo session before rendering any content
+- **Service Role Access**: All credential operations happen on the server using the Supabase service role key
 
 ### Authentication Components
 
-- `src/components/auth/LoginForm.tsx` - Sign in dialog
-- `src/components/auth/SignupForm.tsx` - Sign up dialog
-- `src/components/auth/UserMenu.tsx` - User account menu
-- `src/app/actions/auth.ts` - Server actions for auth operations
+- `src/components/auth/LoginForm.tsx` - Demo credential sign-in dialog
+- `src/components/layout/Header.tsx` - Launches login and handles sign-out UI
+- `src/lib/demo-auth.ts` - Server-only helpers for hashing and session management
+- `src/app/actions/auth.ts` - Server actions for login, logout, and issuing credentials
 
 ### Protected Routes
 
@@ -62,18 +62,18 @@ Currently protected:
 
 ### Authentication Flow
 
-1. Users can sign up via the Sign Up button in the header
-2. Email verification is required (configured in Supabase)
-3. Users sign in to access their dashboard
-4. Authentication state is managed via Supabase client
-5. Protected routes automatically redirect unauthenticated users
+1. A team member issues a credential with `issueDemoAccount` (or via SQL) and shares it with the prospect
+2. The recipient signs in via the header login dialog using the provided username or email plus password
+3. A secure `demo_session` cookie is created and the hashed token is stored in Supabase
+4. Subsequent server renders validate the session before showing protected content
+5. Sessions expire automatically based on account and session TTL or can be revoked manually
 
 ### Authentication Architecture
 
-- **Client**: Uses `@supabase/supabase-js` for browser-side auth
-- **Server**: Uses `createServerClient()` for server components and actions
-- **Middleware**: Handles cookie management and route protection
-- **SSR**: Auth state is synced across server and client
+- **Server**: Uses Supabase service role helpers in `demo-auth.ts` for reads/writes
+- **Client**: Invokes server actions for sign-in/sign-out; session state is tracked via a cookie
+- **Route Guarding**: Server components and middleware validate the `demo_session` cookie
+- **Session Storage**: Tokens are hashed and persisted inside `demo_sessions`
 
 ## Supabase Setup
 
@@ -85,6 +85,9 @@ Create a `.env.local` file with the following variables:
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+# Optional: override default 24h session lifetime
+DEMO_SESSION_TTL_HOURS=24
 ```
 
 ### Database Migrations
@@ -98,6 +101,7 @@ The project includes SQL migration files in `supabase/migrations/`. To set up yo
 3. Copy and paste the contents of each migration file in order:
    - `supabase/migrations/20240101000000_create_leads_table.sql`
    - `supabase/migrations/20240101000001_create_demo_requests_table.sql`
+   - `supabase/migrations/20250215000000_create_demo_auth_tables.sql`
 4. Execute each migration
 
 #### Option 2: Using Supabase CLI
@@ -134,9 +138,31 @@ The project requires the following tables in Supabase:
 - use_case (text, optional)
 - notes (text, optional)
 
+**demo_accounts** - Provisioned demo credentials
+
+- id (uuid, primary key)
+- email (text, unique)
+- username (text, unique)
+- password_hash (text)
+- expires_at (timestamptz)
+- issued_to (text, optional)
+- status (text enum: active, inactive, expired)
+- metadata (jsonb, optional)
+- created_at (timestamptz)
+
+**demo_sessions** - Short-lived demo access tokens
+
+- id (uuid, primary key)
+- account_id (uuid, references demo_accounts)
+- token_hash (text, unique)
+- expires_at (timestamptz)
+- created_at (timestamptz)
+- ip_address (inet, optional)
+- user_agent (text, optional)
+
 All tables are created by running the migration files in `supabase/migrations/`.
 
-Supabase Auth is automatically configured by Supabase for user authentication.
+Demo authentication relies on the Supabase service role—never expose that key to the client.
 
 For detailed migration instructions, see `supabase/migrations/README.md`.
 
@@ -147,8 +173,7 @@ rota/
 ├── src/
 │   ├── app/
 │   │   ├── actions/           # Server actions (forms, auth)
-│   │   ├── auth/              # Auth pages (signup, login)
-│   │   ├── dashboard/          # Protected dashboard page
+│   │   ├── dashboard/         # Protected demo dashboard
 │   │   ├── privacy/           # Privacy policy page
 │   │   ├── terms/             # Terms of service page
 │   │   ├── thank-you/         # Thank you page
@@ -172,9 +197,9 @@ rota/
 
 ### Authentication Issues
 
-- **Can't sign in/sign up**: Make sure Supabase environment variables are properly configured
-- **Session not persisting**: Check that middleware is properly handling cookies
-- **Redirect loops**: Ensure the middleware matcher is correctly configured
+- **Can't sign in**: Verify the demo account is active, not expired, and that the service role key is set
+- **Session not persisting**: Confirm the `demo_session` cookie is being set (secure cookies require HTTPS in production)
+- **Redirect loops**: Ensure the middleware matcher is correctly configured and that `demo_session` cookie is present
 
 ### Environment Variables
 
@@ -183,6 +208,8 @@ Make sure all required environment variables are set in `.env.local`:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `NEXT_PUBLIC_SITE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `DEMO_SESSION_TTL_HOURS` (optional)
 
 ## License
 

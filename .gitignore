@@ -49,3 +49,6 @@ todos.md
 
 #supabase temp files
 .temp
+
+#scripts
+scripts/

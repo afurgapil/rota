@@ -8,13 +8,19 @@ import { Button } from "@/components/ui/button";
 import { Mail, MessageSquare, Send, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { LoginForm } from "@/components/forms/LoginForm";
 
 export default function ContactPage() {
   const [contactOpen, setContactOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header onOpenWaitlist={() => {}} onOpenDemo={() => {}} />
+      <Header
+        onOpenWaitlist={() => {}}
+        onOpenDemo={() => {}}
+        onOpenLogin={() => setLoginOpen(true)}
+      />
       <main className="flex-1">
         <div className="min-h-screen flex flex-col items-center justify-start bg-gradient-to-b from-white to-neutral-50 px-4 py-16">
           <motion.div
@@ -155,7 +161,7 @@ export default function ContactPage() {
       <Footer />
 
       <ContactForm open={contactOpen} onOpenChange={setContactOpen} />
+      <LoginForm open={loginOpen} onOpenChange={setLoginOpen} />
     </div>
   );
 }
-
