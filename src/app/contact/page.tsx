@@ -63,7 +63,7 @@ export default function ContactPage() {
             >
               <p className="text-lg text-neutral-700 mb-6 leading-relaxed">
                 Have a question about ROTA? Need help with your cold chain
-                traceability? We're here to assist you.
+                traceability? We&apos;re here to assist you.
               </p>
 
               {/* Content Grid */}
@@ -124,7 +124,7 @@ export default function ContactPage() {
                     Support
                   </h3>
                   <p className="text-neutral-600 mb-4 text-sm">
-                    We're here to help with any questions
+                    We&apos;re here to help with any questions
                   </p>
                   <span className="text-purple-500 font-medium text-sm">
                     Expert Support
@@ -143,7 +143,7 @@ export default function ContactPage() {
                   Ready to get started?
                 </h2>
                 <p className="text-neutral-600 mb-6 max-w-2xl mx-auto">
-                  Fill out the form below and we'll get back to you as soon as
+                  Fill out the form below and we&apos;ll get back to you as soon as
                   possible.
                 </p>
                 <Button

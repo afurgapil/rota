@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { CheckCircle2, Shield, FileCheck } from "lucide-react";
 import { motion } from "framer-motion";
 

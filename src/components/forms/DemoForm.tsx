@@ -33,6 +33,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import type { ZodIssue } from "zod";
 
 const useCases = [
   "Food Safety & Cold Chain",
@@ -104,13 +105,22 @@ export function DemoForm({
     } else {
       console.error("Form submission error:", result.error);
       console.error("Validation details:", result.details);
-      
-      // Show user-friendly error message
-      const errorMessage = result.details 
-        ? `Please check the following fields:\n${result.details.map((d: any) => `- ${d.path.join('.')}: ${d.message}`).join('\n')}`
-        : result.error || "Failed to submit. Please try again.";
-      
-      alert(errorMessage);
+
+      const issues = Array.isArray(result.details)
+        ? (result.details as ZodIssue[])
+        : undefined;
+
+      const issueText =
+        issues && issues.length > 0
+          ? `Please check the following fields:\n${issues
+              .map((issue) => {
+                const path = issue.path.length > 0 ? issue.path.join(".") : "form";
+                return `- ${path}: ${issue.message}`;
+              })
+              .join("\n")}`
+          : undefined;
+
+      alert(issueText ?? result.error ?? "Failed to submit. Please try again.");
     }
     setIsSubmitting(false);
   };

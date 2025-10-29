@@ -9,12 +9,10 @@ import {
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
-  Package,
   Truck,
   Warehouse,
   ShoppingCart,
   Factory,
-  CheckCircle,
   type LucideIcon,
 } from "lucide-react";
 import { useRef } from "react";

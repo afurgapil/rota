@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { DemoForm } from "@/components/forms/DemoForm";
@@ -16,23 +16,27 @@ import { SampleTrace } from "@/components/sections/SampleTrace";
 import { Solution } from "@/components/sections/Solution";
 
 export default function Home() {
+  return (
+    <Suspense fallback={null}>
+      <HomeContent />
+    </Suspense>
+  );
+}
+
+function HomeContent() {
   const [waitlistOpen, setWaitlistOpen] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-
-  useEffect(() => {
-    if (searchParams?.get("signin") === "true") {
-      setLoginOpen(true);
-    }
-  }, [searchParams]);
+  const signinParam = searchParams?.get("signin") === "true";
+  const [manualLoginOpen, setManualLoginOpen] = useState(false);
+  const loginOpen = signinParam || manualLoginOpen;
 
   const handleLoginOpenChange = (open: boolean) => {
-    setLoginOpen(open);
+    setManualLoginOpen(open);
 
-    if (!open && searchParams?.has("signin")) {
+    if (!open && signinParam) {
       const nextParams = new URLSearchParams(searchParams.toString());
       nextParams.delete("signin");
       const query = nextParams.toString();
@@ -47,7 +51,7 @@ export default function Home() {
       <Header
         onOpenWaitlist={() => setWaitlistOpen(true)}
         onOpenDemo={() => setDemoOpen(true)}
-        onOpenLogin={() => setLoginOpen(true)}
+        onOpenLogin={() => setManualLoginOpen(true)}
       />
       <main>
         <Hero
