@@ -44,8 +44,8 @@ next-env.d.ts
 #cursor
 .cursor
 
-#todos
-todos.md
+/docs
+docs
 
 #supabase temp files
 .temp
