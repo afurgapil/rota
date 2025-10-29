@@ -80,7 +80,7 @@ export async function signIn(identifier: string, password: string) {
     console.error("Demo sign-in error:", error);
     const message =
       error && typeof error === "object" && "message" in error
-        ? String((error as any).message)
+        ? String((error as Error).message)
         : "Failed to sign in";
     return { success: false, error: message };
   }
